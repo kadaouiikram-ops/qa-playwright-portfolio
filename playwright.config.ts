@@ -12,7 +12,13 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testDir: './tests',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'api',
+      testDir: './api',
+      use: { baseURL: 'https://restful-booker.herokuapp.com' },
     },
   ],
 });
