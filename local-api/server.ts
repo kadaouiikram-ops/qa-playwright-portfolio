@@ -20,11 +20,11 @@ app.use(express.static(path.join(process.cwd(), 'local-api', 'public')));
 
 function validateBooking(body: Partial<BookingInput>): string | undefined {
   if (!Number.isInteger(body.customerId)) return 'customerId must be an integer';
+  if (!body.checkin || !body.checkout) return 'checkin and checkout are required';
+  if (body.checkout <= body.checkin) return 'checkout must be after checkin';
   if (typeof body.totalprice !== 'number' || body.totalprice <= 0) {
     return 'totalprice must be greater than 0';
   }
-  if (!body.checkin || !body.checkout) return 'checkin and checkout are required';
-  if (body.checkout <= body.checkin) return 'checkout must be after checkin';
   return undefined;
 }
 
