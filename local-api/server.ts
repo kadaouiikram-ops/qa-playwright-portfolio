@@ -9,6 +9,11 @@ import {
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
+const rooms = [
+  { id: 1, name: 'Garden Room', price: 100 },
+  { id: 2, name: 'Loft Suite', price: 150 },
+  { id: 3, name: 'Meadow Suite', price: 225 },
+];
 
 app.use(express.json());
 app.use(express.static(path.join(process.cwd(), 'local-api', 'public')));
@@ -25,6 +30,10 @@ function validateBooking(body: Partial<BookingInput>): string | undefined {
 
 app.get('/health', (_request, response) => {
   response.json({ status: 'ok' });
+});
+
+app.get('/api/rooms', (_request, response) => {
+  response.json(rooms);
 });
 
 app.post('/api/bookings', (request, response) => {

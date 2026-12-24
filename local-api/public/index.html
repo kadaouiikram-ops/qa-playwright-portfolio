@@ -2,48 +2,239 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Local Booking Practice</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="StayNest hotel booking practice application" />
+    <title>StayNest | Boutique hotel booking</title>
+    <style>
+      :root {
+        --ink: #19252d;
+        --muted: #687780;
+        --cream: #f8f5ef;
+        --card: #ffffff;
+        --teal: #136f70;
+        --teal-dark: #0d4f52;
+        --gold: #dca85d;
+        --line: #e4e8e6;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: var(--cream);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--cream); }
+      a { color: inherit; text-decoration: none; }
+      .container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+      .topbar { background: var(--teal-dark); color: #e8f4f1; font-size: 13px; padding: 9px 0; }
+      .topbar .container { display: flex; justify-content: space-between; gap: 16px; }
+      header { background: rgba(248, 245, 239, .94); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3; backdrop-filter: blur(12px); }
+      .nav { align-items: center; display: flex; justify-content: space-between; min-height: 76px; }
+      .brand { align-items: center; display: flex; gap: 10px; font-family: Georgia, serif; font-size: 25px; font-weight: 700; }
+      .brand-mark { align-items: center; background: var(--gold); border-radius: 50%; color: white; display: flex; height: 38px; justify-content: center; width: 38px; }
+      nav { display: flex; gap: 26px; }
+      nav a { color: var(--muted); font-size: 14px; font-weight: 650; }
+      nav a:hover { color: var(--teal); }
+      .button { background: var(--teal); border: 0; border-radius: 7px; color: white; cursor: pointer; display: inline-block; font: inherit; font-weight: 700; padding: 13px 20px; transition: transform .2s, background .2s; }
+      .button:hover { background: var(--teal-dark); transform: translateY(-1px); }
+      .button.secondary { background: transparent; border: 1px solid var(--teal); color: var(--teal); }
+      .hero { background: linear-gradient(120deg, rgba(13,79,82,.96), rgba(19,111,112,.78)), radial-gradient(circle at 80% 20%, #e0b46f, transparent 35%); color: white; min-height: 505px; padding: 90px 0 125px; }
+      .hero-grid { align-items: center; display: grid; gap: 55px; grid-template-columns: 1.1fr .9fr; }
+      .eyebrow { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+      h1, h2, h3 { font-family: Georgia, serif; margin: 0; }
+      h1 { font-size: clamp(42px, 6vw, 72px); line-height: 1.02; margin: 18px 0; }
+      .hero p { color: #d9ebe7; font-size: 18px; line-height: 1.7; max-width: 560px; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      .hero .button.secondary { border-color: #b8ded8; color: white; }
+      .hero-card { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 18px; padding: 28px; }
+      .hero-card strong { display: block; font-family: Georgia, serif; font-size: 30px; margin: 12px 0; }
+      .hero-card p { font-size: 14px; margin: 0; }
+      section { padding: 82px 0; }
+      .section-heading { margin-bottom: 32px; max-width: 640px; }
+      .section-heading h2 { font-size: 42px; margin-top: 10px; }
+      .section-heading p { color: var(--muted); line-height: 1.7; }
+      .rooms { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+      .room-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 25px rgba(25,37,45,.05); overflow: hidden; }
+      .room-image { align-items: end; background: linear-gradient(135deg, #6d9c99, #d4aa6d); color: white; display: flex; font-size: 44px; height: 150px; padding: 20px; }
+      .room-card:nth-child(2) .room-image { background: linear-gradient(135deg, #536e8e, #d9b477); }
+      .room-card:nth-child(3) .room-image { background: linear-gradient(135deg, #8a6d82, #e3bb7b); }
+      .room-body { padding: 22px; }
+      .room-body h3 { font-size: 25px; }
+      .room-body p { color: var(--muted); font-size: 14px; line-height: 1.6; min-height: 68px; }
+      .room-meta { align-items: center; display: flex; justify-content: space-between; margin-top: 22px; }
+      .price { color: var(--teal); font-size: 22px; font-weight: 800; }
+      .price small { color: var(--muted); font-size: 12px; font-weight: 500; }
+      .booking-wrap { background: #e9f0ed; }
+      .booking-grid { align-items: start; display: grid; gap: 45px; grid-template-columns: .8fr 1.2fr; }
+      .booking-copy h2 { font-size: 43px; margin: 12px 0; }
+      .booking-copy p { color: var(--muted); line-height: 1.7; }
+      .booking-form { background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 35px rgba(25,37,45,.08); display: grid; gap: 16px; padding: 28px; }
+      .form-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+      label { color: var(--ink); display: grid; font-size: 13px; font-weight: 750; gap: 7px; }
+      input, select, textarea { background: #fbfcfb; border: 1px solid #ccd7d4; border-radius: 6px; color: var(--ink); font: inherit; padding: 12px; width: 100%; }
+      input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(19,111,112,.12); outline: none; }
+      .summary { background: #f2f7f5; border-radius: 7px; display: flex; justify-content: space-between; padding: 14px; }
+      .summary strong { color: var(--teal-dark); }
+      .status { border-radius: 6px; display: none; font-size: 14px; font-weight: 650; padding: 12px; }
+      .status.success { background: #e4f5e9; color: #20633a; display: block; }
+      .status.error { background: #fff0ed; color: #9e3528; display: block; }
+      .amenities { display: grid; gap: 20px; grid-template-columns: repeat(4, 1fr); }
+      .amenity { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+      .amenity span { font-size: 25px; }
+      .amenity h3 { font-size: 19px; margin: 15px 0 7px; }
+      .amenity p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0; }
+      .contact { background: var(--teal-dark); color: white; }
+      .contact-grid { display: grid; gap: 50px; grid-template-columns: 1fr 1fr; }
+      .contact p { color: #c7dfda; line-height: 1.7; }
+      footer { background: #123d40; color: #b6d1cc; padding: 28px 0; }
+      footer .container { align-items: center; display: flex; justify-content: space-between; }
+      footer small { font-size: 12px; }
+      @media (max-width: 780px) {
+        nav { display: none; }
+        .hero-grid, .booking-grid, .contact-grid { grid-template-columns: 1fr; }
+        .rooms { grid-template-columns: 1fr; }
+        .amenities { grid-template-columns: 1fr 1fr; }
+        .form-grid { grid-template-columns: 1fr; }
+        footer .container { align-items: start; flex-direction: column; gap: 12px; }
+      }
+    </style>
   </head>
   <body>
-    <main>
-      <h1>Local Booking Practice</h1>
-      <p>UI → API → SQLite</p>
-      <form id="booking-form">
-        <label>
-          Check-in
-          <input id="checkin" name="checkin" type="date" value="2027-01-10" required />
-        </label>
-        <label>
-          Check-out
-          <input id="checkout" name="checkout" type="date" value="2027-01-15" required />
-        </label>
-        <label>
-          Total price
-          <input id="totalprice" name="totalprice" type="number" min="1" value="150" required />
-        </label>
-        <button type="submit">Create booking</button>
-      </form>
-      <p id="result" role="status"></p>
+    <div class="topbar"><div class="container"><span>Complimentary breakfast included</span><span>Open daily · 08:00–22:00</span></div></div>
+    <header>
+      <div class="container nav">
+        <a class="brand" href="#top"><span class="brand-mark">S</span> StayNest</a>
+        <nav aria-label="Main navigation">
+          <a href="#rooms">Rooms</a>
+          <a href="#booking">Booking</a>
+          <a href="#amenities">Amenities</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <a class="button" href="#booking">Book your stay</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">Boutique stay · Newingtonfordburyshire</div>
+            <h1>A quieter way to stay.</h1>
+            <p>Thoughtful rooms, warm hospitality and a calm base for your next escape. Find your room and make a simple, secure booking.</p>
+            <div class="hero-actions">
+              <a class="button" href="#booking">Check availability</a>
+              <a class="button secondary" href="#rooms">Explore rooms</a>
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="eyebrow">Guest favourite</div>
+            <strong>Small details.<br />Longer stays.</strong>
+            <p>Fresh breakfast, fast Wi-Fi and a welcoming space to slow down after a day of exploring.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="rooms">
+        <div class="container">
+          <div class="section-heading">
+            <div class="eyebrow">Stay your way</div>
+            <h2>Rooms made for recharging</h2>
+            <p>Every room includes breakfast, high-speed Wi-Fi and everything you need for a comfortable stay.</p>
+          </div>
+          <div class="rooms" id="room-list"></div>
+        </div>
+      </section>
+
+      <section class="booking-wrap" id="booking">
+        <div class="container booking-grid">
+          <div class="booking-copy">
+            <div class="eyebrow">Plan your stay</div>
+            <h2>Make yourself at home.</h2>
+            <p>Choose your dates and room. This practice flow validates the booking, sends it to the REST API and persists it in SQLite.</p>
+            <p><strong>Guest profile:</strong> Ikram QA</p>
+          </div>
+          <form class="booking-form" id="booking-form">
+            <div class="form-grid">
+              <label for="checkin">Check-in
+                <input id="checkin" name="checkin" type="date" value="2027-01-10" required />
+              </label>
+              <label for="checkout">Check-out
+                <input id="checkout" name="checkout" type="date" value="2027-01-15" required />
+              </label>
+            </div>
+            <div class="form-grid">
+              <label for="room">Room
+                <select id="room" name="room"></select>
+              </label>
+              <label for="totalprice">Total price
+                <input id="totalprice" name="totalprice" type="number" min="1" value="500" readonly />
+              </label>
+            </div>
+            <div class="summary"><span id="stay-summary">5 nights · Breakfast included</span><strong id="price-summary">£500</strong></div>
+            <button class="button" type="submit">Create booking</button>
+            <p id="result" class="status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <section id="amenities">
+        <div class="container">
+          <div class="section-heading"><div class="eyebrow">Included with every stay</div><h2>Everything you need, nothing you don't.</h2></div>
+          <div class="amenities">
+            <article class="amenity"><span>☕</span><h3>Breakfast</h3><p>Locally sourced ingredients served every morning.</p></article>
+            <article class="amenity"><span>⌁</span><h3>Fast Wi-Fi</h3><p>Stay connected in every room and shared space.</p></article>
+            <article class="amenity"><span>◒</span><h3>Quiet rooms</h3><p>Comfortable beds and a calm night’s sleep.</p></article>
+            <article class="amenity"><span>♧</span><h3>Local tips</h3><p>Friendly recommendations for the best nearby spots.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact">
+        <div class="container contact-grid">
+          <div><div class="eyebrow">Come and stay</div><h2>Questions before you book?</h2><p>Our small team is happy to help with directions, accessibility or recommendations for your visit.</p></div>
+          <div><p><strong>StayNest B&B</strong><br />Shadows valley, Newingtonfordburyshire<br />012345678901<br />hello@staynest.example</p><a class="button secondary" href="mailto:hello@staynest.example">Contact the team</a></div>
+        </div>
+      </section>
     </main>
+    <footer><div class="container"><small>© 2026 StayNest · Practice portfolio application</small><small>Built for UI, API and database testing</small></div></footer>
     <script>
+      const rooms = [
+        { id: 1, name: 'Garden Room', price: 100, icon: '☼', description: 'A bright, peaceful room with a garden view and a comfortable double bed.' },
+        { id: 2, name: 'Loft Suite', price: 150, icon: '⌂', description: 'A spacious suite for slow mornings, with a sitting area and extra room to unwind.' },
+        { id: 3, name: 'Meadow Suite', price: 225, icon: '✦', description: 'Our most generous room, with a king bed and views across the countryside.' },
+      ];
+      const roomList = document.querySelector('#room-list');
+      const roomSelect = document.querySelector('#room');
+      rooms.forEach((room) => {
+        roomList.insertAdjacentHTML('beforeend', `<article class="room-card"><div class="room-image">${room.icon}</div><div class="room-body"><h3>${room.name}</h3><p>${room.description}</p><div class="room-meta"><span class="price">£${room.price} <small>/ night</small></span><a class="button secondary" href="#booking" data-room-id="${room.id}">Choose room</a></div></div></article>`);
+        roomSelect.insertAdjacentHTML('beforeend', `<option value="${room.id}">${room.name} · £${room.price}/night</option>`);
+      });
+      const checkin = document.querySelector('#checkin');
+      const checkout = document.querySelector('#checkout');
+      const totalprice = document.querySelector('#totalprice');
+      const summary = document.querySelector('#stay-summary');
+      const priceSummary = document.querySelector('#price-summary');
+      const result = document.querySelector('#result');
+      function updateSummary() {
+        const start = new Date(`${checkin.value}T00:00:00`);
+        const end = new Date(`${checkout.value}T00:00:00`);
+        const nights = Math.round((end - start) / 86400000);
+        const room = rooms.find((item) => item.id === Number(roomSelect.value)) || rooms[0];
+        const total = nights > 0 ? nights * room.price : 0;
+        summary.textContent = `${nights > 0 ? nights : 0} nights · Breakfast included`;
+        priceSummary.textContent = `£${total}`;
+        totalprice.value = String(total);
+      }
+      [checkin, checkout, roomSelect].forEach((element) => element.addEventListener('change', updateSummary));
+      document.querySelectorAll('[data-room-id]').forEach((link) => link.addEventListener('click', () => { roomSelect.value = link.dataset.roomId; updateSummary(); }));
       document.querySelector('#booking-form').addEventListener('submit', async (event) => {
         event.preventDefault();
-        const form = new FormData(event.target);
-        const response = await fetch('/api/bookings', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customerId: 1,
-            checkin: form.get('checkin'),
-            checkout: form.get('checkout'),
-            totalprice: Number(form.get('totalprice')),
-          }),
-        });
+        result.className = 'status';
+        const room = rooms.find((item) => item.id === Number(roomSelect.value)) || rooms[0];
+        const response = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerId: 1, totalprice: Number(totalprice.value), checkin: checkin.value, checkout: checkout.value, roomId: room.id }) });
         const body = await response.json();
-        document.querySelector('#result').textContent = response.ok
-          ? `Booking created: ${body.id}`
-          : body.error;
+        result.className = response.ok ? 'status success' : 'status error';
+        result.textContent = response.ok ? `Booking created: ${body.id} · ${room.name}` : body.error;
       });
+      updateSummary();
     </script>
   </body>
 </html>

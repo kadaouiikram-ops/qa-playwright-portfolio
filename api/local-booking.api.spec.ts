@@ -1,6 +1,17 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Local booking API', () => {
+  test('lists the available rooms', async ({ request }) => {
+    const response = await request.get('/api/rooms');
+
+    expect(response.status()).toBe(200);
+    await expect(response.json()).resolves.toEqual([
+      { id: 1, name: 'Garden Room', price: 100 },
+      { id: 2, name: 'Loft Suite', price: 150 },
+      { id: 3, name: 'Meadow Suite', price: 225 },
+    ]);
+  });
+
   test('creates and retrieves a booking', async ({ request }) => {
     const createResponse = await request.post('/api/bookings', {
       data: {
