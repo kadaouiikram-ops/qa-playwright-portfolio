@@ -8,5 +8,12 @@
     "types": ["node", "@playwright/test"],
     "outDir": "dist"
   },
-  "include": ["tests/**/*.ts", "api/**/*.ts", "pages/**/*.ts", "playwright.config.ts"]
+  "include": [
+    "tests/**/*.ts",
+    "api/**/*.ts",
+    "database/**/*.ts",
+    "pages/**/*.ts",
+    "local-api/**/*.ts",
+    "playwright.config.ts"
+  ]
 }

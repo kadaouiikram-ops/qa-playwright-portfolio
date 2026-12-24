@@ -1,0 +1,49 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import Database from 'better-sqlite3';
+
+const dataDirectory = path.join(process.cwd(), 'local-api', 'data');
+fs.mkdirSync(dataDirectory, { recursive: true });
+
+export const databasePath = path.join(dataDirectory, 'bookings.sqlite');
+export const db = new Database(databasePath);
+
+db.pragma('foreign_keys = ON');
+db.exec(
+  fs.readFileSync(path.join(process.cwd(), 'local-api', 'schema.sql'), 'utf8'),
+);
+
+db.prepare(
+  `INSERT OR IGNORE INTO customers (id, firstname, lastname)
+   VALUES (1, 'Ikram', 'QA')`,
+).run();
+
+export interface BookingInput {
+  customerId: number;
+  totalprice: number;
+  checkin: string;
+  checkout: string;
+}
+
+export function findBooking(id: number) {
+  return db
+    .prepare(
+      `SELECT b.id, b.customer_id AS customerId, c.firstname, c.lastname,
+              b.totalprice, b.checkin, b.checkout
+       FROM bookings b
+       INNER JOIN customers c ON c.id = b.customer_id
+       WHERE b.id = ?`,
+    )
+    .get(id);
+}
+
+export function createBooking(input: BookingInput) {
+  const result = db
+    .prepare(
+      `INSERT INTO bookings (customer_id, totalprice, checkin, checkout)
+       VALUES (@customerId, @totalprice, @checkin, @checkout)`,
+    )
+    .run(input);
+
+  return findBooking(Number(result.lastInsertRowid));
+}

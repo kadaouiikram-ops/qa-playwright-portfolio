@@ -8,6 +8,11 @@
     "test:ui": "playwright test --ui",
     "test:api": "playwright test --project=api",
     "test:web": "playwright test --project=hotel",
+    "test:local-ui": "playwright test --project=local-ui",
+    "test:local-api": "playwright test --project=local-api",
+    "test:database": "playwright test --project=database",
+    "test:local": "playwright test --project=local-ui --project=local-api --project=database",
+    "local:api": "tsx local-api/server.ts",
     "report": "playwright show-report"
   },
   "keywords": [],
@@ -16,7 +21,14 @@
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
   }
 }

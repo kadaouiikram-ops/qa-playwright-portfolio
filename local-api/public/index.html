@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Local Booking Practice</title>
+  </head>
+  <body>
+    <main>
+      <h1>Local Booking Practice</h1>
+      <p>UI → API → SQLite</p>
+      <form id="booking-form">
+        <label>
+          Check-in
+          <input id="checkin" name="checkin" type="date" value="2027-01-10" required />
+        </label>
+        <label>
+          Check-out
+          <input id="checkout" name="checkout" type="date" value="2027-01-15" required />
+        </label>
+        <label>
+          Total price
+          <input id="totalprice" name="totalprice" type="number" min="1" value="150" required />
+        </label>
+        <button type="submit">Create booking</button>
+      </form>
+      <p id="result" role="status"></p>
+    </main>
+    <script>
+      document.querySelector('#booking-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = new FormData(event.target);
+        const response = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerId: 1,
+            checkin: form.get('checkin'),
+            checkout: form.get('checkout'),
+            totalprice: Number(form.get('totalprice')),
+          }),
+        });
+        const body = await response.json();
+        document.querySelector('#result').textContent = response.ok
+          ? `Booking created: ${body.id}`
+          : body.error;
+      });
+    </script>
+  </body>
+</html>

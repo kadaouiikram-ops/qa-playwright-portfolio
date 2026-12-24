@@ -23,4 +23,31 @@ test.describe('Reserva de habitación - Shady Meadows B&B', () => {
     await hotelPage.goto();
     await hotelPage.expectRoomBookingLinks();
   });
+
+  test('muestra la navegación principal y la sección de disponibilidad', async ({
+    page,
+  }) => {
+    const hotelPage = new HotelBookingPage(page);
+
+    await hotelPage.goto();
+    await hotelPage.expectNavigation();
+    await hotelPage.expectBookingSection();
+  });
+
+  test('muestra la información del hotel y el formulario de contacto', async ({
+    page,
+  }) => {
+    const hotelPage = new HotelBookingPage(page);
+
+    await hotelPage.goto();
+    await hotelPage.expectHotelInformation();
+    await hotelPage.expectContactForm();
+  });
+
+  test('muestra los enlaces visibles legales y externos', async ({ page }) => {
+    const hotelPage = new HotelBookingPage(page);
+
+    await hotelPage.goto();
+    await hotelPage.expectVisibleExternalLinks();
+  });
 });
