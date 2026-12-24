@@ -30,21 +30,23 @@ npm run report
 
 ## Flujos incluidos
 
-1. Login válido.
-2. Login válido y añadir dos productos al carrito.
-3. Login inválido y validación del mensaje de error.
+### UI: reserva de hotel
 
-La aplicación de práctica es [SauceDemo](https://www.saucedemo.com/). Credenciales demo:
+La aplicación de práctica es [Shady Meadows B&B](https://automationintesting.online/),
+una demo creada para practicar testing. Los tests cubren:
 
-- Usuario: `standard_user`
-- Contraseña: `secret_sauce`
+1. Carga de la página del hotel y sus habitaciones.
+2. Habitaciones y precios visibles.
+3. Enlaces de reserva para cada habitación.
+
+La ruta de confirmación depende de un backend demo compartido que puede fallar
+intermitentemente, por lo que no se usa como aserción estable del portfolio.
 
 ## Estructura
 
-- `pages/LoginPage.ts`: acciones y validaciones de la pantalla de login.
-- `pages/InventoryPage.ts`: acciones y validaciones de productos/carrito.
-- `tests/shop.spec.ts`: escenarios de negocio.
-- `playwright.config.ts`: configuración común de Playwright (proyectos `chromium` y `api`).
+- `pages/HotelBookingPage.ts`: acciones y validaciones de la web de reservas.
+- `tests/hotel-booking.spec.ts`: escenarios de negocio del hotel.
+- `playwright.config.ts`: configuración común de Playwright (proyectos `hotel` y `api`).
 - `api/booking.api.spec.ts`: tests de API (GET, POST, PUT, DELETE, token y códigos HTTP) contra [restful-booker](https://restful-booker.herokuapp.com).
 - `postman/restful-booker.postman_collection.json`: misma colección en Postman con aserciones en Tests (post-response). Importar en Postman con **Import**.
 - `sql/queries.sql`: esquema de ejemplo y 5 consultas (`JOIN`, `LEFT JOIN`, `GROUP BY/HAVING`, subconsulta).

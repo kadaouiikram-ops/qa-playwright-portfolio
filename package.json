@@ -7,7 +7,7 @@
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "test:api": "playwright test --project=api",
-    "test:web": "playwright test --project=chromium",
+    "test:web": "playwright test --project=hotel",
     "report": "playwright show-report"
   },
   "keywords": [],
@@ -15,11 +15,8 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
-    "typescript": "^5.9.3"
-  },
-  "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
   }
 }

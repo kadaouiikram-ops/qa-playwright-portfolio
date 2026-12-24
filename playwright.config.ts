@@ -5,13 +5,13 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'https://www.saucedemo.com',
+    baseURL: 'https://automationintesting.online',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'hotel',
       testDir: './tests',
       use: { ...devices['Desktop Chrome'] },
     },
