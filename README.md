@@ -1,7 +1,8 @@
 # QA Playwright Portfolio
 
 Portfolio de automatización con TypeScript y Playwright: UI, API REST,
-persistencia SQLite, Page Object Model y CI con Azure Pipelines.
+persistencia SQLite, Page Object Model y CI con GitHub Actions.
+También incluye una configuración de Azure Pipelines para usar más adelante.
 
 ## Requisitos
 
@@ -120,7 +121,60 @@ para comparar las evidencias desde el informe HTML (`npm run report`).
 No son tres reservas independientes: UI, API y SQL comprueban **el mismo ID**.
 Una respuesta correcta del POST por sí sola no demuestra persistencia.
 
-## CI con Azure Pipelines (sin despliegue)
+## CI con GitHub Actions (sin cuenta de Azure)
+
+El workflow [.github/workflows/playwright.yml](./.github/workflows/playwright.yml)
+ejecuta la suite local al subir cambios a `main`, abrir o actualizar una pull
+request hacia `main`, o solicitar una ejecución manual. No requiere cuenta
+Microsoft, suscripción Azure ni secretos del repositorio.
+
+```text
+Push / pull request / ejecución manual
+  → Descargar repositorio
+  → Instalar Node.js 24
+  → npm ci
+  → npm run typecheck
+  → Instalar Chromium y dependencias Linux
+  → npm run test:local
+  → Guardar informes y evidencias durante 14 días
+```
+
+Playwright arranca Express automáticamente y crea SQLite en el agente temporal.
+Se ejecutan solo los proyectos locales, sin depender de las demos públicas.
+Si falla TypeScript o un test, el job falla. Cuando existen informes, se
+guardan también después de un fallo; una ejecución cancelada no los publica.
+El workflow solo tiene permisos de lectura sobre el código y no despliega nada.
+
+### Ver tu primera ejecución
+
+1. Abrir el repositorio en GitHub y seleccionar **Actions**.
+2. Elegir **Playwright CI** y abrir la ejecución correspondiente al último push.
+   Si Actions está deshabilitado, habilitarlo desde la configuración del repo.
+3. Abrir el job **TypeScript, UI, API and SQL** y desplegar cada paso para
+   leer los comandos y resultados. Verde significa que terminó correctamente;
+   rojo requiere revisar el primer paso que falló.
+4. Al terminar, descargar **playwright-evidence** desde **Artifacts** en la
+   página de la ejecución. Extraerlo y abrir `playwright-report/index.html`.
+   Revisar los pasos UI, POST, GET y SQL y sus adjuntos JSON. El fichero
+   `test-results/junit.xml` permite integrar resultados con otras herramientas.
+5. Para repetir sin cambiar código: **Actions → Playwright CI → Run workflow**,
+   seleccionar `main` y confirmar la ejecución.
+
+### Practicar el ciclo de trabajo de QA
+
+1. Crear una rama: `git switch -c practice/ci`.
+2. Hacer un cambio pequeño y ejecutar `npm run typecheck` y `npm run test:local`.
+3. Crear un commit y subir la rama: `git push -u origin practice/ci`.
+4. Abrir una pull request hacia `main` en GitHub y revisar el check de CI.
+5. Corregir cualquier fallo en la misma rama, subir otro commit y esperar
+   la nueva ejecución antes de fusionar.
+
+Para impedir merges con tests fallidos hay que configurar la protección de
+`main` y exigir el check de este workflow. El YAML por sí solo no bloquea merges.
+Revisar las cuotas y condiciones de GitHub Actions de la cuenta; no es
+necesario habilitar facturación de pago para preparar este ejercicio.
+
+## CI con Azure Pipelines (opcional, sin despliegue)
 
 [azure-pipelines.yml](./azure-pipelines.yml) ejecuta la suite local en un agente
 Ubuntu con Node.js 24. No despliega la aplicación ni crea servicios en Azure.
