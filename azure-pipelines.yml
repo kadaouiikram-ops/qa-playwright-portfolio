@@ -1,0 +1,63 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Playwright
+    displayName: TypeScript and local UI, API, SQL tests
+    timeoutInMinutes: 20
+    steps:
+      - checkout: self
+
+      - task: UseNode@1
+        displayName: Install Node.js 24
+        inputs:
+          version: '24.x'
+
+      - script: npm ci
+        displayName: Install locked dependencies
+
+      - script: npm run typecheck
+        displayName: Check TypeScript
+
+      - script: npx playwright install --with-deps chromium
+        displayName: Install Chromium and Linux dependencies
+
+      - script: npm run test:local
+        displayName: Run local UI, API and SQL tests
+        env:
+          CI: 'true'
+
+      - task: PublishTestResults@2
+        displayName: Publish JUnit test results
+        condition: succeededOrFailed()
+        inputs:
+          testResultsFormat: JUnit
+          testResultsFiles: test-results/junit.xml
+          failTaskOnFailedTests: true
+          failTaskOnMissingResultsFile: true
+          failTaskOnFailureToPublishResults: true
+          testRunTitle: Playwright local UI, API and SQL
+
+      - task: PublishPipelineArtifact@1
+        displayName: Publish HTML report
+        condition: succeededOrFailed()
+        inputs:
+          targetPath: $(System.DefaultWorkingDirectory)/playwright-report
+          artifact: playwright-report
+
+      - task: PublishPipelineArtifact@1
+        displayName: Publish test evidence
+        condition: succeededOrFailed()
+        inputs:
+          targetPath: $(System.DefaultWorkingDirectory)/test-results
+          artifact: test-results

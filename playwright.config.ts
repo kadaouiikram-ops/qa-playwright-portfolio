@@ -3,16 +3,26 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  forbidOnly: !!process.env.CI,
+  workers: process.env.CI ? 1 : undefined,
+  globalTimeout: process.env.CI ? 5 * 60 * 1000 : undefined,
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    ...(process.env.CI
+      ? [['junit', { outputFile: 'test-results/junit.xml' }] as const]
+      : []),
+  ],
   use: {
     baseURL: 'https://automationintesting.online',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [
     {
       name: 'hotel',
       testDir: './tests',
+      testMatch: '**/hotel-booking.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
     {
@@ -42,6 +52,6 @@ export default defineConfig({
   webServer: {
     command: 'npx tsx local-api/server.ts',
     url: 'http://127.0.0.1:3000/health',
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
   },
 });

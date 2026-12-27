@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 
 const dataDirectory = path.join(process.cwd(), 'local-api', 'data');
 fs.mkdirSync(dataDirectory, { recursive: true });
 
 export const databasePath = path.join(dataDirectory, 'bookings.sqlite');
-export const db = new Database(databasePath);
+export const db = new DatabaseSync(databasePath);
 
-db.pragma('foreign_keys = ON');
+db.exec('PRAGMA foreign_keys = ON');
 db.exec(
   fs.readFileSync(path.join(process.cwd(), 'local-api', 'schema.sql'), 'utf8'),
 );
@@ -41,9 +41,9 @@ export function createBooking(input: BookingInput) {
   const result = db
     .prepare(
       `INSERT INTO bookings (customer_id, totalprice, checkin, checkout)
-       VALUES (@customerId, @totalprice, @checkin, @checkout)`,
+       VALUES (?, ?, ?, ?)`,
     )
-    .run(input);
+    .run(input.customerId, input.totalprice, input.checkin, input.checkout);
 
   return findBooking(Number(result.lastInsertRowid));
 }

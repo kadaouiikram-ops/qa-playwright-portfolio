@@ -1,17 +1,18 @@
 # QA Playwright Portfolio
 
-Proyecto de práctica de TypeScript y Playwright usando Page Object Model.
+Portfolio de automatización con TypeScript y Playwright: UI, API REST,
+persistencia SQLite, Page Object Model y CI con Azure Pipelines.
 
 ## Requisitos
 
-- Node.js LTS
+- Node.js 24 LTS y Git
 - VS Code
 - Extensión oficial **Playwright Test for VS Code**
 
 ## Ejecutar
 
 ```powershell
-npm install
+npm ci
 npx playwright install chromium
 npm test
 ```
@@ -50,6 +51,11 @@ intermitentemente, por lo que no se usa como aserción estable del portfolio.
 El repositorio también contiene un ejemplo local controlado para practicar la
 relación entre las tres capas sin depender de un servicio externo:
 
+SQLite usa `node:sqlite`, integrado en Node.js 24, sin instalar ni compilar
+`better-sqlite3`. En esta versión de Node puede aparecer un aviso experimental;
+es una limitación conocida del módulo, no un fallo del test. El proyecto
+requiere Node.js 24 tanto en local como en CI.
+
 1. `local-api/public/index.html` crea una reserva desde la UI.
 2. `local-api/server.ts` expone la API REST.
 3. `local-api/database.ts` persiste los datos en SQLite.
@@ -72,6 +78,113 @@ npm run test:database
 La API local utiliza `POST /api/bookings`, `GET /api/bookings/:id`,
 `PUT /api/bookings/:id` y `DELETE /api/bookings/:id`. El archivo SQLite se crea
 en `local-api/data/bookings.sqlite` al arrancar el servidor.
+
+### Un solo test que combina UI, API y SQL
+
+El test `UI booking is confirmed by API and SQL` crea una reserva desde el
+formulario, captura el ID del POST, consulta ese mismo ID con GET y comprueba
+sus datos directamente en SQLite mediante un JOIN. Finalmente elimina solo
+la reserva creada por el test y verifica que el GET devuelve 404.
+La comprobacion SQL valida cliente, precio y fechas; no la persistencia de
+la habitacion, que el esquema local actual no almacena.
+
+Ejecutar y guardar una traza:
+
+```powershell
+npx playwright test --project=local-ui --grep "UI booking is confirmed by API and SQL" --trace on
+```
+
+Para avanzar paso a paso en Playwright Inspector:
+
+```powershell
+npx playwright test --project=local-ui --grep "UI booking is confirmed by API and SQL" --debug --trace on
+```
+
+Los pasos UI, POST, GET, SQL y limpieza aparecen separados en el informe.
+El test adjunta la respuesta POST, la respuesta GET y la fila SQL en JSON
+para comparar las evidencias desde el informe HTML (`npm run report`).
+
+### Cómo explicar el flujo en una prueba técnica
+
+1. **Requisito:** reservar Loft Suite durante dos noches, con precio total 300.
+2. **UI:** completar fechas y habitación; comprobar el cálculo antes de enviar.
+3. **POST:** registrar la espera de respuesta antes del clic para no perderla;
+   comprobar código 201, datos enviados, JSON recibido e ID entero positivo.
+4. **UI:** verificar que el mensaje contiene el ID de esa misma reserva.
+5. **GET:** consultar ese ID y comparar cliente, precio y fechas.
+6. **SQL:** usar un SELECT parametrizado con JOIN para comprobar la persistencia
+   de ese ID y su relación con el cliente, sin modificar la base de datos.
+7. **Limpieza:** en `finally`, eliminar solo la reserva creada y comprobar 404.
+   Cerrar siempre la conexión SQLite, incluso cuando una aserción falla.
+
+No son tres reservas independientes: UI, API y SQL comprueban **el mismo ID**.
+Una respuesta correcta del POST por sí sola no demuestra persistencia.
+
+## CI con Azure Pipelines (sin despliegue)
+
+[azure-pipelines.yml](./azure-pipelines.yml) ejecuta la suite local en un agente
+Ubuntu con Node.js 24. No despliega la aplicación ni crea servicios en Azure.
+La aplicación Express y SQLite se ejecutan temporalmente en el agente.
+
+```text
+Push a main / pull request hacia main
+  → Descargar repositorio
+  → npm ci
+  → Comprobar TypeScript
+  → Instalar Chromium
+  → Ejecutar UI + API + SQL
+  → Publicar JUnit, informe HTML y evidencias
+```
+
+La suite CI no depende de las demos públicas externas. Usa un solo worker,
+rechaza `test.only` y exige arrancar su propio servidor. Si un test falla,
+la ejecución falla: no hay `continueOnError` ni reintentos que oculten fallos.
+Las capturas y trazas se conservan en caso de fallo.
+
+### Activar la primera ejecución
+
+1. Iniciar sesión en [Azure DevOps](https://dev.azure.com/) con una cuenta
+   personal y crear una organización y un proyecto.
+2. Comprobar la disponibilidad de agentes Microsoft-hosted en
+   **Organization settings → Pipelines → Parallel jobs**.
+   Una organización nueva puede necesitar solicitar la concesión gratuita;
+   no habilitar recursos de pago sin revisar sus condiciones.
+3. En el proyecto: **Pipelines → New pipeline → GitHub**.
+4. Autorizar Azure Pipelines en GitHub solo para `qa-playwright-portfolio`.
+   No guardar tokens ni contraseñas en el repositorio.
+5. Seleccionar el repositorio y **Existing Azure Pipelines YAML file**.
+   Elegir la rama `main` y el archivo `/azure-pipelines.yml`.
+6. Pulsar **Run** y revisar cada tarea. En **Tests** aparecen los resultados
+   JUnit; en los artefactos se descargan el informe HTML y las evidencias.
+7. Para practicar una PR: crear una rama, cambiar un test, subirla y abrir
+   una pull request hacia `main`. Comprobar el resultado del pipeline antes
+   de fusionar. Para bloquear merges es necesario configurar además la
+   protección de rama y exigir el check de Azure Pipelines en GitHub.
+
+### Reproducir CI desde PowerShell
+
+```powershell
+npm run typecheck
+$env:CI = 'true'
+try {
+  npm run test:local
+} finally {
+  Remove-Item Env:CI
+}
+```
+
+Para ver la evidencia del test combinado: `npm run report`, abrir el test
+`UI booking is confirmed by API and SQL` y revisar sus pasos y adjuntos.
+El fichero JUnit generado está en `test-results/junit.xml`.
+
+**CI** verifica automáticamente los cambios. **CD** desplegaría una versión
+validada a un entorno; queda fuera de este ejercicio. Guardar el YAML en
+GitHub no activa Azure Pipelines por sí solo: hay que conectar el repositorio.
+
+Referencias:
+[Playwright en CI](https://playwright.dev/docs/ci),
+[primera pipeline de Azure](https://learn.microsoft.com/en-us/azure/devops/pipelines/create-first-pipeline?view=azure-devops)
+y [publicación JUnit](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/publish-test-results-v2?view=azure-pipelines).
 
 ## Estructura
 

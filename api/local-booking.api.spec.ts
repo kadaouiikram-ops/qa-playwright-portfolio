@@ -47,4 +47,48 @@ test.describe('Local booking API', () => {
       error: 'checkout must be after checkin',
     });
   });
+
+  test('updates a booking and deletes it without affecting another booking', async ({ request }) => {
+    const input = {
+      customerId: 1,
+      totalprice: 150,
+      checkin: '2027-03-10',
+      checkout: '2027-03-15',
+    };
+    const createdIds: number[] = [];
+    try {
+      for (let index = 0; index < 2; index++) {
+        const response = await request.post('/api/bookings', { data: input });
+        expect(response.status()).toBe(201);
+        const booking = await response.json();
+        expect(booking.id).toEqual(expect.any(Number));
+        createdIds.push(booking.id);
+      }
+
+      const [bookingId, otherBookingId] = createdIds;
+      const updated = { ...input, totalprice: 300, checkout: '2027-03-16' };
+      const updateResponse = await request.put(`/api/bookings/${bookingId}`, {
+        data: updated,
+      });
+      expect(updateResponse.status()).toBe(200);
+      expect(await updateResponse.json()).toMatchObject({ id: bookingId, ...updated });
+
+      const getResponse = await request.get(`/api/bookings/${bookingId}`);
+      expect(getResponse.status()).toBe(200);
+      expect(await getResponse.json()).toMatchObject(updated);
+
+      const deleteResponse = await request.delete(`/api/bookings/${bookingId}`);
+      expect(deleteResponse.status()).toBe(204);
+      createdIds.shift();
+      expect((await request.get(`/api/bookings/${bookingId}`)).status()).toBe(404);
+      const otherResponse = await request.get(`/api/bookings/${otherBookingId}`);
+      expect(otherResponse.status()).toBe(200);
+      expect(await otherResponse.json()).toMatchObject(input);
+    } finally {
+      for (const bookingId of createdIds) {
+        const response = await request.delete(`/api/bookings/${bookingId}`);
+        expect(response.status()).toBe(204);
+      }
+    }
+  });
 });

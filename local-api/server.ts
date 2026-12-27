@@ -66,13 +66,19 @@ app.put('/api/bookings/:id', (request, response) => {
   const result = db
     .prepare(
       `UPDATE bookings
-       SET customer_id = @customerId, totalprice = @totalprice,
-           checkin = @checkin, checkout = @checkout
-       WHERE id = @id`,
+       SET customer_id = ?, totalprice = ?,
+           checkin = ?, checkout = ?
+       WHERE id = ?`,
     )
-    .run({ ...request.body, id: Number(request.params.id) });
+    .run(
+      request.body.customerId,
+      request.body.totalprice,
+      request.body.checkin,
+      request.body.checkout,
+      Number(request.params.id),
+    );
 
-  if (result.changes === 0) {
+  if (Number(result.changes) === 0) {
     response.status(404).json({ error: 'Booking not found' });
     return;
   }
@@ -80,13 +86,19 @@ app.put('/api/bookings/:id', (request, response) => {
 });
 
 app.delete('/api/bookings/:id', (request, response) => {
-  const transaction = db.transaction((id: number) => {
+  const id = Number(request.params.id);
+  db.exec('BEGIN');
+  let deleted;
+  try {
     db.prepare('DELETE FROM payments WHERE booking_id = ?').run(id);
-    return db.prepare('DELETE FROM bookings WHERE id = ?').run(id);
-  });
-  const result = transaction(Number(request.params.id));
+    deleted = db.prepare('DELETE FROM bookings WHERE id = ?').run(id);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
 
-  if (result.changes === 0) {
+  if (Number(deleted.changes) === 0) {
     response.status(404).json({ error: 'Booking not found' });
     return;
   }
